@@ -7,6 +7,7 @@ import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
+import { memo } from "react";
 
 const SelectMonth = ({
   nextMonth,
@@ -68,4 +69,4 @@ const SelectMonth = ({
   );
 };
 
-export default SelectMonth;
+export default memo(SelectMonth);

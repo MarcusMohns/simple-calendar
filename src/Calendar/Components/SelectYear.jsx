@@ -4,7 +4,7 @@ import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 
-const SelectYear = memo(function Greeting({ selectedYear, setSelectedDate }) {
+const SelectYear = ({ selectedYear, setSelectedDate }) => {
   const handleChange = (event) => {
     setSelectedDate((oldDate) => ({ ...oldDate, year: event.target.value }));
   };
@@ -48,5 +48,5 @@ const SelectYear = memo(function Greeting({ selectedYear, setSelectedDate }) {
       </Select>
     </FormControl>
   );
-});
-export default SelectYear;
+};
+export default memo(SelectYear);
