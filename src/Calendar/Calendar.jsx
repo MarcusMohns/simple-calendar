@@ -9,25 +9,39 @@ import Box from "@mui/material/Box";
 import Month from "./Month/Month";
 import Appointments from "./Appointments/Appointments";
 import InputAppointment from "./InputAppointment/InputAppointment";
-
-const d = new Date();
-const currDay = d.getDate();
-const currMonth = d.getMonth();
-const currYear = d.getFullYear();
+import { WEEK } from "../Utilities";
 
 const Calendar = () => {
-  const currCalendar = useMemo(() => CalendarYear(currYear), [currYear]);
+  const date = useMemo(() => new Date(), []);
+  const dayName = useMemo(() => WEEK[date.getDay()], []);
+  const currentDay = useMemo(() => date.getDate(), []);
+  const currentMonth = useMemo(() => date.getMonth(), []);
+  const currentYear = useMemo(() => date.getFullYear(), []);
+  const calendarYear = useMemo(() => CalendarYear(currentYear), [currentYear]);
 
-  const [calendar, setCalendar] = useState(currCalendar);
+  const initialTodayState = {
+    num: currentDay,
+    appointments: [],
+    day: dayName,
+    month: currentMonth,
+    year: currentYear,
+    currentMonth: true,
+  };
+
+  const [calendar, setCalendar] = useState(calendarYear);
+
   const [selectedDate, setSelectedDate] = useState({
-    day: calendar[currMonth].days[0],
-    month: currMonth,
-    year: currYear,
+    day: initialTodayState,
+    month: currentMonth,
+    year: currentYear,
   });
 
-  const handleSelected = useCallback((dayObj) => {
-    setSelectedDate({ ...selectedDate, day: dayObj });
-  }, []);
+  const handleSelected = useCallback(
+    (dayObj) => {
+      setSelectedDate({ ...selectedDate, day: dayObj });
+    },
+    [selectedDate]
+  );
 
   // Make sure selectedDate is within 0-11 range for our DayDateDisplay
   const [verifiedMonth, verifiedYear] = useMemo(
@@ -83,7 +97,7 @@ const Calendar = () => {
 
       localStorage.setItem(itemKey, JSON.stringify(newMemory));
     },
-    [verifiedMonth, verifiedYear]
+    [verifiedMonth, verifiedYear, selectedDate]
   );
 
   const deleteAppointment = useCallback(
@@ -134,36 +148,36 @@ const Calendar = () => {
         ? localStorage.setItem(itemKey, JSON.stringify(newMemory))
         : localStorage.removeItem(itemKey);
     },
-    [verifiedMonth, verifiedYear]
+    [verifiedMonth, verifiedYear, selectedDate]
   );
 
   const nextMonth = useCallback(() => {
     // If less than December add a month
     if (selectedDate.month < 11) {
-      setSelectedDate({ ...selectedDate, month: selectedDate.month + 1 });
+      setSelectedDate((oldDate) => ({ ...oldDate, month: oldDate.month + 1 }));
     } else {
       // If December add a year and set month to January
-      setSelectedDate({
-        ...selectedDate,
+      setSelectedDate((oldDate) => ({
+        ...oldDate,
         month: 0,
-        year: selectedDate.year + 1,
-      });
+        year: oldDate.year + 1,
+      }));
     }
-  }, []);
+  }, [selectedDate.month]);
 
   const previousMonth = useCallback(() => {
     // If more than January subtract a month
     if (selectedDate.month > 0) {
-      setSelectedDate({ ...selectedDate, month: selectedDate.month - 1 });
+      setSelectedDate((oldDate) => ({ ...oldDate, month: oldDate.month - 1 }));
     } else {
       // If January subtract a year and set to December
-      setSelectedDate({
-        ...selectedDate,
+      setSelectedDate((oldDate) => ({
+        ...oldDate,
         month: 11,
-        year: selectedDate.year - 1,
-      });
+        year: oldDate.year - 1,
+      }));
     }
-  }, []);
+  }, [selectedDate.month]);
 
   useEffect(() => {
     // If selectedDate.day is part of one of the adjacent months and one of those months are selected, re-select that day in the new viewed month.
@@ -222,9 +236,9 @@ const Calendar = () => {
         month={calendar[selectedDate.month]}
         selectedDay={selectedDate.day}
         handleSelected={handleSelected}
-        currDay={currDay}
-        currMonth={currMonth}
-        currYear={currYear}
+        currentDay={currentDay}
+        currentMonth={currentMonth}
+        currentYear={currentYear}
       />
       <InputAppointment saveAppointment={saveAppointment} />
       <DayDateDisplay

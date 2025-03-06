@@ -8,9 +8,9 @@ const Month = ({
   month,
   selectedDay,
   handleSelected,
-  currDay,
-  currMonth,
-  currYear,
+  currentDay,
+  currentMonth,
+  currentYear,
 }) => {
   return (
     <Box
@@ -35,9 +35,9 @@ const Month = ({
               day={day}
               handleSelected={handleSelected}
               isToday={
-                day.num === currDay &&
-                day.month === currMonth &&
-                day.year === currYear
+                day.num === currentDay &&
+                day.month === currentMonth &&
+                day.year === currentYear
               }
               isSelected={
                 day.num === selectedDay.num &&
